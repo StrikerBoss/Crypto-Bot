@@ -1,7 +1,7 @@
-# wladek_bot
+# krypto_bot
 Asynchroniczny bot tradingowy łączy pobieranie danych rynkowych z Bybit i CoinGecko, analizę techniczną oraz wysyłkę komunikatów i interakcji w Telegramie.
 > Source: F:bot_signaler.py†L3-L114
-> Source: F:wladek_bot/watchlist.py†L37-L123
+> Source: F:krypto_bot/watchlist.py†L37-L123
 
 ## Spis treści
 - [Architektura (mermaid)](#architektura-mermaid)
@@ -40,7 +40,7 @@ flowchart TD
 > Source: F:bot_signaler.py†L24-L114
 > Source: F:bot_signaler.py†L961-L1112
 > Source: F:trade_manager.py†L19-L188
-> Source: F:wladek_bot/watchlist.py†L16-L123
+> Source: F:krypto_bot/watchlist.py†L16-L123
 > Source: F:utils.py†L7-L219
 > Source: F:risk_filters.py†L5-L441
 > Source: F:helpers.py†L11-L69
@@ -48,11 +48,11 @@ flowchart TD
 
 ## Możliwości i funkcje (Capabilities)
 - **Budowanie i odświeżanie listy instrumentów.** `load_symbols` umożliwia korzystanie z domyślnej listy, a przy ustawieniu `WATCHLIST_FETCH_REMOTE` lub jawnego parametru pobiera listy z Bybit i CoinGecko, które następnie może cyklicznie aktualizować `auto_update_watchlist`.
-  > Source: F:wladek_bot/watchlist.py†L37-L123
+  > Source: F:krypto_bot/watchlist.py†L37-L123
   > Source: F:bot_signaler.py†L81-L99
 - **Asynchroniczna detekcja sygnałów tradingowych.** `detect_signal` wybiera istniejące sygnały zależnie od reżimu rynku: w trendzie wymaga zgodności kierunku i potwierdzeń momentum oraz price action, a w konsolidacji wymaga sygnału RSI zgodnego z większością dostępnych potwierdzeń kierunku. Nie generuje sygnałów przy nieznanym reżimie, nieprawidłowym OHLCV, obrocie dobowym poniżej 1 mln USDT lub ATR poza zakresem 0,2–8%; przy nieobliczalnym ATR sygnał jest pomijany zamiast użycia stałego TP/SL. Brak danych OI nie stanowi kierunkowego potwierdzenia. Wspólny próg szacowanego zysku wynosi 8 USD, a filtr i raport używają tych samych poziomów ATR TP/SL.
   > Source: F:bot_signaler.py†L571-L660
-  > Source: F:wladek_bot/strategy.py†L1-L57
+  > Source: F:krypto_bot/strategy.py†L1-L57
 - **Generowanie raportów i wiadomości Telegram.** `process_symbol` tworzy raporty tekstowe i wykresy świecowe, a `send_signal` publikuje je z dynamiczną klawiaturą reakcji.
   > Source: F:bot_signaler.py†L1007-L1155
   > Source: F:bot_signaler.py†L961-L1000
@@ -82,9 +82,9 @@ flowchart TD
 
 ### Moduły konfiguracyjne i narzędziowe
 - `wladek_bot.settings.Settings` — ładuje `TELEGRAM_BOT_TOKEN` i `TELEGRAM_CHAT_ID` z pliku `.env` lub środowiska, z pamięci podręcznej poprzez `get_settings()`.
-  > Source: F:wladek_bot/settings.py†L1-L28
+  > Source: F:krypto_bot/settings.py†L1-L28
 - `wladek_bot.watchlist` — dostarcza funkcje `_normalize_symbols`, `get_all_symbols_from_bybit`, `get_all_symbols_from_coingecko`, `build_watchlist` oraz `load_symbols`, a także krotki `SYMBOLS`/`WATCHLIST` dla innych modułów.
-  > Source: F:wladek_bot/watchlist.py†L18-L123
+  > Source: F:krypto_bot/watchlist.py†L18-L123
 - `utils.get_klines(symbol, interval="15", limit=200)` — pobiera i czyści świeczki z Bybit (z obsługą resamplingu i minimalnej liczby świec). `compute_atr` i `regime_ok` udostępniają metryki potrzebne filtrom.
   > Source: F:utils.py†L15-L219
 - `bybit_intervals.bybit_interval_to_pandas_rule(interval)` — mapuje interwały REST Bybit na reguły `pandas` (rzuca `ValueError` przy niepoprawnych wartościach).
@@ -107,11 +107,11 @@ flowchart TD
   > Source: F:pyproject.toml†L15-L23
 - **Kluczowe zmienne środowiskowe:**
   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` – dane logowania do Telegrama.
-    > Source: F:wladek_bot/settings.py†L11-L28
+    > Source: F:krypto_bot/settings.py†L11-L28
   - `TIMEFRAME`, `CHECK_INTERVAL`, `SLEEP_BETWEEN_SYMBOLS`, `MAX_SYMBOLS_PER_CYCLE` – kontrolują interwał analiz i tempo pętli.
     > Source: F:bot_signaler.py†L69-L103
   - `WATCHLIST_FETCH_REMOTE` – decyduje o odświeżaniu listy instrumentów z sieci.
-    > Source: F:wladek_bot/watchlist.py†L88-L108
+    > Source: F:krypto_bot/watchlist.py†L88-L108
 - **Pliki artefaktów:** log sygnałów `signals_log.json`, historia `history.json`, statystyki `winrate_log.json` oraz dziennik pozycji w pamięci (`current_positions`).
   > Source: F:bot_signaler.py†L53-L133
   > Source: F:helpers.py†L11-L53
